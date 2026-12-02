@@ -1,0 +1,116 @@
+name: 33 - Timeouts & continue-on-error Java
+
+on:
+  workflow_dispatch:
+
+jobs:
+
+  with-timeouts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    defaults:
+      run:
+        working-directory: springboot-no-db
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Normal Work
+        timeout-minutes: 2
+        run: |
+          echo "Build finishes within the limit."
+          sleep 5
+
+      - name: A Step That Hangs
+        timeout-minutes: 1
+        continue-on-error: true
+        run: |
+          echo "Pretending to hang..."
+          sleep 300
+
+      - name: We Still Get Here
+        run: |
+          echo "The hanging step was cancelled."
+          echo "Workflow continues."
+
+  optional-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: springboot-no-db
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Required Step
+        run: |
+          ./mvnw clean compile
+
+      - name: Optional Sonar Upload
+        id: sonar
+        continue-on-error: true
+        run: |
+          echo "Simulating SonarQube failure..."
+          exit 1
+
+      - name: Inspect What Really Happened
+        run: |
+          echo "outcome    = ${{ steps.sonar.outcome }}"
+          echo "conclusion = ${{ steps.sonar.conclusion }}"
+
+      - name: React To Real Failure
+        if: steps.sonar.outcome == 'failure'
+        run: |
+          echo "Sonar upload failed."
+          echo "Build should continue."
+
+  experimental-matrix:
+    name: Java ${{ matrix.java }} ${{ matrix.experimental && '(experimental)' || '' }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    continue-on-error: ${{ matrix.experimental }}
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        java: ['17', '21']
+        experimental: [false]
+
+        include:
+          - java: '22'
+            experimental: true
+
+    defaults:
+      run:
+        working-directory: springboot-no-db
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Build Application
+        run: ./mvnw clean package
+
+      - name: Run Tests
+        run: ./mvnw test
