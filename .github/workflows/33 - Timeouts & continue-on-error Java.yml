@@ -54,6 +54,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          
+      - name: Grant Execute Permission
+        run: chmod +x mvnw
+      
 
       - name: Required Step
         run: |
