@@ -1,15 +1,61 @@
-name: Self Hosted Runner Test
+name: 34 - Self-hosted Runners
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  test:
-    runs-on: self-hosted
+  on-my-machine:
+    runs-on: [self-hosted, linux, x64]
 
     steps:
-      - name: Verify Runner
+      - name: Checkout Repository
+        uses: actions/checkout@v5
+        with:
+          clean: true
+
+      - name: Show Runner Information
         run: |
-          echo "Hello Velu"
-          hostname
-          pwd
+          echo "Runner Name : $RUNNER_NAME"
+          echo "Runner OS   : $RUNNER_OS"
+          echo "Workspace   : $GITHUB_WORKSPACE"
+
+      - name: Create Sample Files
+        run: |
+          mkdir -p target
+          echo "Build Output" > target/build.txt
+
+          mkdir -p logs
+          echo "Application Log" > logs/app.log
+
+          echo "Temporary Data" > temp.txt
+
+      - name: Show Files Before Cleanup
+        run: |
+          echo "===== BEFORE CLEANUP ====="
+          ls -R
+
+      - name: Build Step
+        run: |
+          echo "Running Build..."
+          sleep 5
+          echo "Build Completed"
+
+      - name: Cleanup Workspace
+        if: always()
+        run: |
+          echo "===== CLEANING ====="
+
+          rm -rf target
+          rm -rf logs
+          rm -f temp.txt
+
+          git clean -fdx
+
+      - name: Verify Cleanup
+        if: always()
+        run: |
+          echo "===== AFTER CLEANUP ====="
+          ls -la
