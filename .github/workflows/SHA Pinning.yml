@@ -1,0 +1,50 @@
+name: 36 - SHA Pinning
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  # ── The safe way: every third-party action pinned to a SHA ───────────────
+  pinned:
+    name: Pinned to SHA (tamper-proof)
+    runs-on: ubuntu-latest
+    steps:
+      # NOTE: the SHAs below are EXAMPLES. Get the real current SHA from the
+      # action's Releases page (click a release -> the commit -> copy the full
+      # hash), or just let Dependabot fill them in for you.
+      - name: Checkout, pinned
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8  # v5.0.0
+
+      - name: Setup Node, pinned
+        uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903  # v6.0.0
+        with:
+          node-version: '20'
+
+      - run: echo "Every action above is nailed to one immutable commit."
+
+  # ── The risky way: bare tags. Runs fine — until a tag gets moved ─────────
+  tag-only:
+    name: Tag only (works, but trusts a movable pointer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          echo "This job trusts whatever commit '@v5' points at TODAY."
+          echo "For GitHub's own actions that is a reasonable risk;"
+          echo "for a random third-party action it is how CI gets popped."
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Companion file — .github/dependabot.yml — keeps the pins fresh automatically:
+#
+#   version: 2
+#   updates:
+#     - package-ecosystem: "github-actions"
+#       directory: "/"                 # scans all workflows under .github/workflows
+#       schedule:
+#         interval: "weekly"
+#       # Dependabot rewrites both the SHA and the "# vX.Y.Z" comment for you.
+#
+# Commit that file and Dependabot raises a PR the next time any action releases.
+# ─────────────────────────────────────────────────────────────────────────────
