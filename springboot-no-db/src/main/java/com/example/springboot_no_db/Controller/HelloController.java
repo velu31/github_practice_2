@@ -15,5 +15,9 @@ public class HelloController {
     public String health() {
         return "Application is healthy!";
     }
+     // Intentionally vulnerable: for local CodeQL testing only
+    @GetMapping(value = "/greet", produces = MediaType.TEXT_HTML_VALUE)
+    public String greet(@RequestParam String name) {
+        return "<h1>Hello " + name + "</h1>";
 
 }
