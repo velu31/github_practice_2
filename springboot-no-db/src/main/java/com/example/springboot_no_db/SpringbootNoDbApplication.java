@@ -7,7 +7,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class SpringbootNoDbApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(SpringbootNoDbApplication.class, args);
+		String name = args.length > 0 ? args[0] : "Velu";
+
+        // Intentionally unsafe SQL example
+        String query =
+            "SELECT * FROM users WHERE name = '" + name + "'";
+
+        System.out.println("Generated SQL Query:");
+        System.out.println(query);
 	}
 
 }
