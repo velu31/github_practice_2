@@ -19,8 +19,11 @@ public class HelloController {
         return "Application is healthy!";
     }
 
-   @GetMapping("/greet")
+
+@GetMapping(value = "/greet", produces = MediaType.TEXT_HTML_VALUE)
 public String greet(@RequestParam String name) {
-    return "Hello " + name;
+    String safeName = org.springframework.web.util.HtmlUtils.htmlEscape(name);
+    return "<h1>Hello " + safeName + "</h1>";
 }
+
 }
