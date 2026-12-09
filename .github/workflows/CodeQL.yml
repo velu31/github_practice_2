@@ -23,7 +23,7 @@ jobs:
           - java-kotlin
 
     steps:
-      # 1. Checkout source code
+      # 1. Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v5
 
@@ -46,11 +46,12 @@ jobs:
         with:
           maven-version: '3.9.9'
 
-      # 5. Build Application
+      # 5. Build application from subfolder
       - name: Build Application
+        working-directory: springboot-no-db
         run: mvn --batch-mode clean package
 
-      # 6. Perform CodeQL Analysis
+      # 6. Perform CodeQL analysis
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
         with:
