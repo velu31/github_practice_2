@@ -35,7 +35,7 @@ name: 41 - Workflow Run Chaining
 
 on:
   workflow_run:
-    workflows: ["SHA Pinning.yml"]    # the upstream workflow's `name:`
+    workflows: ["36 - SHA Pinning"]    # the upstream workflow's `name:`
     types: [completed]
     branches: [main]
 
