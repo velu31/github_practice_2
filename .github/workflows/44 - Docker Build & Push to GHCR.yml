@@ -51,8 +51,7 @@ name: 44 - Docker Build & Push to GHCR
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+   
   workflow_dispatch:
 
 permissions:
